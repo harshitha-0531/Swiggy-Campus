@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swiggy Campus — Batch, Crave AI & Dineout Squad</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #F4F5F7; }
+    .swiggy-grad { background: linear-gradient(135deg, #FC8019 0%, #FF5200 100%); }
+    .phone-frame {
+      width: 410px;
+      min-height: 780px;
+      border-radius: 36px;
+      border: 10px solid #1C1C24;
+      background: #FFFFFF;
+      box-shadow: 0 25px 60px rgba(17, 24, 39, 0.18);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800">
+
+  <!-- Top Demo Bar -->
+  <header class="bg-white border-b border-slate-200 px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl swiggy-grad flex items-center justify-center text-white font-extrabold text-lg">S</div>
+      <div>
+        <h1 class="font-extrabold text-base text-slate-900 leading-tight">Swiggy Campus <span class="text-[#FC8019]">2.0 Prototype</span></h1>
+        <p class="text-xs text-slate-500">Food for Thought 2.0 • Powered by Swiggy MCP + Gemini</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
+        ✓ Student ID Verified
+      </span>
+      <button onclick="resetDemo()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">
+        Reset Demo
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace: Mobile App Preview + Live Ecosystem & MCP Panel -->
+  <main class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+    <!-- LEFT: Interactive Student Mobile App -->
+    <div class="lg:col-span-5 flex justify-center">
+      <div class="phone-frame">
+
+        <!-- App Header -->
+        <div class="swiggy-grad text-white p-5 pb-4">
+          <div class="flex items-center justify-between text-xs opacity-90 mb-1">
+            <span>📍 Campus Drop Zone</span>
+            <span class="bg-white/20 px-2 py-0.5 rounded-full font-semibold">Student One Lite</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <select id="gateSelect" onchange="refreshBatch()" class="bg-transparent font-extrabold text-base focus:outline-none cursor-pointer">
+              <option class="text-slate-900" value="Girls Hostel Gate">Girls Hostel Gate • IARE</option>
+              <option class="text-slate-900" value="Boys Hostel Gate">Boys Hostel Gate • IARE</option>
+              <option class="text-slate-900" value="Main Campus Gate">Main Campus Gate • IARE</option>
+            </select>
+            <span class="text-xs bg-black/25 px-2.5 py-1 rounded-lg font-bold" id="headerFeeBadge">₹0 Delivery</span>
+          </div>
+
+          <!-- Live Batch Banner -->
+          <div class="mt-3 bg-white/15 backdrop-blur-sm rounded-xl p-2.5 flex items-center justify-between text-xs">
+            <div>
+              <p class="font-bold">Next Hostel Drop: <span id="cutoffText">--:--</span></p>
+              <p class="opacity-90"><span id="pooledCount">6</span> students in pool • Save ₹45 fees</p>
+            </div>
+            <span class="px-2 py-1 rounded-lg bg-white text-[#FC8019] font-extrabold">UNLOCKED</span>
+          </div>
+        </div>
+
+        <!-- App Body (Scrollable) -->
+        <div class="p-4 flex-1 overflow-y-auto no-scrollbar space-y-4 bg-slate-50">
+
+          <!-- TAB 1: CRAVE AI & BUDGET CART -->
+          <section id="view-food" class="space-y-3">
+            <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-100 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h2 class="font-extrabold text-sm text-slate-900">✨ Crave AI Squad Builder</h2>
+                <span class="text-[11px] font-semibold text-[#FC8019]">Swiggy Food MCP</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="text-[11px] font-semibold text-slate-500">Squad Size</label>
+                  <input id="headcount" type="number" min="1" max="8" value="4" class="w-full mt-0.5 px-2.5 py-1.5 text-sm border rounded-xl font-bold" />
+                </div>
+                <div>
+                  <label class="text-[11px] font-semibold text-slate-500">Max Budget (₹)</label>
+                  <input id="maxBudget" type="number" min="100" max="3000" step="20" value="620" class="w-full mt-0.5 px-2.5 py-1.5 text-sm border rounded-xl font-bold" />
+                </div>
+              </div>
+
+              <div>
+                <label class="text-[11px] font-semibold text-slate-500">What is your group craving?</label>
+                <textarea id="cravingInput" rows="2" class="w-full mt-0.5 p-2.5 text-xs border rounded-xl focus:outline-none focus:border-[#FC8019]">4 hostel friends: 2 veg and 2 non-veg filling dinner items under ₹620 before 9 PM gate lock.</textarea>
+              </div>
+
+              <button id="btnGenerateFood" onclick="generateFoodCart()" class="w-full py-2.5 rounded-xl swiggy-grad text-white font-bold text-xs shadow-md hover:opacity-95 transition">
+                Build Budget-Locked Cart via Swiggy MCP
+              </button>
+            </div>
+
+            <!-- AI Cart Result Card -->
+            <div id="foodResultBox" class="hidden bg-white p-3.5 rounded-2xl shadow-sm border border-orange-200 space-y-2.5">
+              <div class="flex items-start justify-between">
+                <div>
+                  <span class="text-[10px] uppercase tracking-wider font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Budget Matched</span>
+                  <h3 id="resRestaurant" class="font-extrabold text-sm text-slate-900 mt-1"></h3>
+                </div>
+                <div class="text-right">
+                  <p id="resTotalCost" class="font-extrabold text-base text-[#FC8019]"></p>
+                  <p id="resEta" class="text-[11px] text-slate-500"></p>
+                </div>
+              </div>
+
+              <p id="resReason" class="text-[11px] text-slate-600 bg-orange-50/70 p-2 rounded-lg"></p>
+              <div id="resItemsList" class="divide-y divide-slate-100 text-xs"></div>
+
+              <div class="pt-1">
+                <p class="text-[11px] font-bold text-slate-700 mb-1">💸 Instant Per-Person UPI Split</p>
+                <div id="resSplitList" class="grid grid-cols-2 gap-1.5"></div>
+              </div>
+
+              <button onclick="joinBatchWithPlan()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">
+                + Join Hostel Gate Batch (₹0 Delivery)
+              </button>
+            </div>
+          </section>
+
+          <!-- TAB 2: LIVE BATCH POOL & GATE PASS QR -->
+          <section id="view-batch" class="hidden space-y-3">
+            <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-100">
+              <div class="flex items-center justify-between mb-2">
+                <h2 class="font-extrabold text-sm">🚚 Pooled Gate Batch</h2>
+                <span id="batchGmvBadge" class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full"></span>
+              </div>
+              <div id="batchOrdersList" class="space-y-2 text-xs"></div>
+            </div>
+
+            <!-- Gate Pass QR Card -->
+            <div class="bg-white p-3.5 rounded-2xl border-2 border-dashed border-[#FC8019] flex items-center gap-3">
+              <img id="gateQrImg" src="" alt="Gate Pass QR" class="w-24 h-24 rounded-lg border" />
+              <div class="text-xs space-y-1">
+                <span class="px-2 py-0.5 rounded bg-orange-100 text-[#FC8019] font-extrabold text-[10px]">UNIFIED RIDER HANDOFF</span>
+                <p class="font-extrabold text-slate-900">Code: <span id="gateCodeText">SWG-GATE-904</span></p>
+                <p class="text-slate-600 leading-snug">One rider scans once at the hostel gate to hand off all color-tagged bags in under 2 mins.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 3: DINEOUT SQUAD PLANNER -->
+          <section id="view-dineout" class="hidden space-y-3">
+            <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-100 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h2 class="font-extrabold text-sm">🍽️ Dineout Squad Planner</h2>
+                <span class="text-[11px] font-semibold text-[#FC8019]">Swiggy Dineout MCP</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="text-[11px] font-semibold text-slate-500">Friends</label>
+                  <input id="dHeadcount" type="number" value="5" min="2" max="15" class="w-full mt-0.5 px-2.5 py-1.5 text-sm border rounded-xl font-bold" />
+                </div>
+                <div>
+                  <label class="text-[11px] font-semibold text-slate-500">Per Head (₹)</label>
+                  <input id="dBudget" type="number" value="250" min="150" max="1500" step="25" class="w-full mt-0.5 px-2.5 py-1.5 text-sm border rounded-xl font-bold" />
+                </div>
+              </div>
+
+              <div>
+                <label class="text-[11px] font-semibold text-slate-500">Occasion</label>
+                <input id="dOccasion" type="text" value="Post-exam treat, casual rooftop seating near campus" class="w-full mt-0.5 p-2 text-xs border rounded-xl" />
+              </div>
+
+              <button id="btnGenerateDineout" onclick="generateDineout()" class="w-full py-2.5 rounded-xl swiggy-grad text-white font-bold text-xs">
+                Find Student Dineout Table
+              </button>
+            </div>
+
+            <div id="dineoutResultBox" class="hidden bg-white p-3.5 rounded-2xl shadow-sm border border-orange-200 space-y-2 text-xs">
+              <div class="flex justify-between items-center">
+                <h3 id="dVenue" class="font-extrabold text-sm text-slate-900"></h3>
+                <span id="dSlot" class="px-2 py-0.5 rounded bg-orange-100 text-[#FC8019] font-bold"></span>
+              </div>
+              <p id="dCost" class="font-bold text-slate-700"></p>
+              <p id="dPerk" class="p-2 rounded-lg bg-emerald-50 text-emerald-800 font-semibold"></p>
+              <p id="dNote" class="text-slate-600"></p>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- Bottom Mobile Navigation Bar -->
+        <nav class="bg-white border-t border-slate-200 grid grid-cols-3 text-center py-2.5 text-xs font-bold">
+          <button onclick="switchTab('food')" id="nav-food" class="text-[#FC8019] flex flex-col items-center gap-0.5">
+            <span>🍱</span><span>Crave AI</span>
+          </button>
+          <button onclick="switchTab('batch')" id="nav-batch" class="text-slate-500 flex flex-col items-center gap-0.5">
+            <span>🎟️</span><span>Gate Batch</span>
+          </button>
+          <button onclick="switchTab('dineout')" id="nav-dineout" class="text-slate-500 flex flex-col items-center gap-0.5">
+            <span>🥂</span><span>Dineout</span>
+          </button>
+        </nav>
+
+      </div>
+    </div>
+
+    <!-- RIGHT: Judge / Ecosystem View (Swiggy MCP Telemetry + Unit Economics) -->
+    <div class="lg:col-span-7 space-y-6">
+
+      <!-- Swiggy MCP Connection Inspector -->
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-extrabold text-lg text-slate-900">🔌 Swiggy MCP Integration Console</h2>
+            <p class="text-xs text-slate-500">Live Model Context Protocol bridge to Swiggy Food & Dineout tools</p>
+          </div>
+          <button onclick="probeMcp()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+            Test Swiggy MCP Handshake
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-bold text-slate-600">MCP Server Endpoint</label>
+            <select id="mcpEndpoint" class="w-full mt-1 px-3 py-2 text-xs border rounded-xl bg-slate-50 font-mono">
+              <option value="https://mcp.swiggy.com/food">https://mcp.swiggy.com/food</option>
+              <option value="https://mcp.swiggy.com/dineout">https://mcp.swiggy.com/dineout</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-600">OAuth 2.1 Bearer Token (Optional Local Demo)</label>
+            <input id="mcpToken" type="password" placeholder="Paste Swiggy MCP OAuth token..." class="w-full mt-1 px-3 py-2 text-xs border rounded-xl bg-slate-50" />
+          </div>
+        </div>
+
+        <div id="mcpStatusBox" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-700">
+          Status: Ready • Exposing Swiggy Food & Dineout catalog tools with campus batching layer.
+        </div>
+      </div>
+
+      <!-- Business Impact & Unit Economics -->
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+        <div>
+          <h2 class="font-extrabold text-lg text-slate-900">📊 Swiggy Ecosystem & Unit Economics Impact</h2>
+          <p class="text-xs text-slate-500">How Hostel Gate Batching + Squad AI turns low-margin small carts into profitable volume</p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-xl bg-orange-50 border border-orange-100">
+            <p class="text-[11px] font-bold text-slate-500">Average Order Value</p>
+            <p class="text-xl font-extrabold text-[#FC8019] mt-1">₹640</p>
+            <p class="text-[11px] text-emerald-700 font-semibold">+265% vs ₹175 solo</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-100">
+            <p class="text-[11px] font-bold text-slate-500">Rider Trips Saved</p>
+            <p class="text-xl font-extrabold text-emerald-700 mt-1">75%</p>
+            <p class="text-[11px] text-slate-600 font-semibold">1 trip = 4–6 bags</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-100">
+            <p class="text-[11px] font-bold text-slate-500">Gate Dwell Time</p>
+            <p class="text-xl font-extrabold text-blue-700 mt-1">2.5 min</p>
+            <p class="text-[11px] text-slate-600 font-semibold">-72% from 9 mins</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-purple-50 border border-purple-100">
+            <p class="text-[11px] font-bold text-slate-500">Discount Burn</p>
+            <p class="text-xl font-extrabold text-purple-700 mt-1">₹0</p>
+            <p class="text-[11px] text-slate-600 font-semibold">Funded by batching</p>
+          </div>
+        </div>
+
+        <div class="text-xs text-slate-600 space-y-2 pt-1 leading-relaxed">
+          <p><strong>1. Problem-Solution Fit:</strong> Eliminates the ₹45 fee wall on small student orders and replaces chaotic WhatsApp group ordering with one-prompt Swiggy MCP cart generation + UPI splits.</p>
+          <p><strong>2. Pilot Feasibility:</strong> Deployable in 3 weeks on a single campus with 2 hostel gate drop zones and 15 nearby partner restaurants using existing Swiggy Student Rewards verification.</p>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    let latestFoodPlan = null;
+
+    function switchTab(tab) {
+      ['food', 'batch', 'dineout'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`nav-${t}`).classList.toggle('text-[#FC8019]', t === tab);
+        document.getElementById(`nav-${t}`).classList.toggle('text-slate-500', t !== tab);
+      });
+      if (tab === 'batch') refreshBatch();
+    }
+
+    async function refreshBatch() {
+      const res = await fetch('/api/batch');
+      const data = await res.json();
+      document.getElementById('cutoffText').textContent = data.cutoff_time;
+      document.getElementById('pooledCount').textContent = data.pooled_students;
+      document.getElementById('headerFeeBadge').textContent = `₹${data.delivery_fee} Delivery`;
+      document.getElementById('batchGmvBadge').textContent = `Pool GMV: ₹${data.total_gmv}`;
+      document.getElementById('gateCodeText').textContent = data.gate_code;
+
+      const gate = document.getElementById('gateSelect').value;
+      const qrData = encodeURIComponent(`SWIGGY-GATE|${gate}|${data.gate_code}|ORDERS:${data.orders.length}`);
+      document.getElementById('gateQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${qrData}`;
+
+      const listEl = document.getElementById('batchOrdersList');
+      listEl.innerHTML = data.orders.map((o, idx) => `
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex justify-between items-start gap-2">
+          <div>
+            <p class="font-bold text-slate-900">Bag #${idx + 1} • ${o.student}</p>
+            <p class="text-slate-600 mt-0.5">${o.items}</p>
+          </div>
+          <span class="font-extrabold text-slate-900">₹${o.amount}</span>
+        </div>
+      `).join('');
+    }
+
+    async function generateFoodCart() {
+      const btn = document.getElementById('btnGenerateFood');
+      btn.disabled = true;
+      btn.textContent = 'Querying Swiggy MCP & Optimizing Cart...';
+      try {
+        const res = await fetch('/api/food-plan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            headcount: Number(document.getElementById('headcount').value),
+            max_budget: Number(document.getElementById('maxBudget').value),
+            prompt: document.getElementById('cravingInput').value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Failed to generate plan');
+        latestFoodPlan = data;
+
+        document.getElementById('resRestaurant').textContent = data.restaurant_name;
+        document.getElementById('resTotalCost').textContent = `₹${data.total_food_cost}`;
+        document.getElementById('resEta').textContent = `${data.eta_mins} mins ETA`;
+        document.getElementById('resReason').textContent = `💡 ${data.why_this_works}`;
+
+        document.getElementById('resItemsList').innerHTML = data.selected_items.map(i => `
+          <div class="py-1.5 flex justify-between">
+            <span><strong>${i.qty}× ${i.item_name}</strong> <span class="text-slate-400">(${i.assigned_to})</span></span>
+            <span class="font-bold">₹${i.qty * i.unit_price}</span>
+          </div>
+        `).join('');
+
+        document.getElementById('resSplitList').innerHTML = data.per_person_split.map(s => `
+          <a href="upi://pay?pa=swiggycampus@okicici&pn=SwiggyBatch&am=${s.amount_inr}&cu=INR"
+             class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-orange-100 flex justify-between items-center text-[11px] font-bold">
+            <span>${s.person}</span>
+            <span class="text-[#FC8019]">₹${s.amount_inr} ↗</span>
+          </a>
+        `).join('');
+
+        document.getElementById('foodResultBox').classList.remove('hidden');
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Build Budget-Locked Cart via Swiggy MCP';
+      }
+    }
+
+    async function joinBatchWithPlan() {
+      if (!latestFoodPlan) return;
+      const headcount = document.getElementById('headcount').value;
+      const summary = latestFoodPlan.selected_items.map(i => `${i.qty}× ${i.item_name}`).join(', ');
+      await fetch('/api/batch/join', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          student: `Your Squad (${headcount} students)`,
+          items: summary,
+          amount: latestFoodPlan.total_food_cost
+        })
+      });
+      switchTab('batch');
+    }
+
+    async function generateDineout() {
+      const btn = document.getElementById('btnGenerateDineout');
+      btn.disabled = true;
+      btn.textContent = 'Checking Dineout MCP Slots...';
+      try {
+        const res = await fetch('/api/dineout-plan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            headcount: Number(document.getElementById('dHeadcount').value),
+            budget_per_head: Number(document.getElementById('dBudget').value),
+            occasion: document.getElementById('dOccasion').value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Dineout error');
+        document.getElementById('dVenue').textContent = data.venue_name;
+        document.getElementById('dSlot').textContent = data.recommended_slot;
+        document.getElementById('dCost').textContent = `Total: ₹${data.estimated_total_inr} (₹${data.estimated_per_head_inr}/head)`;
+        document.getElementById('dPerk').textContent = `🎁 ${data.student_benefit_summary}`;
+        document.getElementById('dNote').textContent = data.group_note;
+        document.getElementById('dineoutResultBox').classList.remove('hidden');
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Find Student Dineout Table';
+      }
+    }
+
+    async function probeMcp() {
+      const box = document.getElementById('mcpStatusBox');
+      box.textContent = 'Probing Swiggy MCP server...';
+      const res = await fetch('/api/mcp-probe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          endpoint: document.getElementById('mcpEndpoint').value,
+          token: document.getElementById('mcpToken').value
+        })
+      });
+      const data = await res.json();
+      box.innerHTML = `<strong>${data.note}</strong><br/>Tools: <code>${data.tools.join(', ')}</code>`;
+    }
+
+    async function resetDemo() {
+      await fetch('/api/batch/reset', { method: 'POST' });
+      document.getElementById('foodResultBox').classList.add('hidden');
+      document.getElementById('dineoutResultBox').classList.add('hidden');
+      switchTab('food');
+      refreshBatch();
+    }
+
+    refreshBatch();
+  </script>
+</body>
+</html>
